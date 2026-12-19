@@ -1,23 +1,16 @@
 # agent-skills
 
-A curated repository of high-leverage agentic skills, multi-model orchestrator workflows, and prompt architecture for Antigravity and modern AI coding agents.
-
-## Architecture
-
-This repository adopts the **Tiered Multi-Agent Pattern**:
-- **Frontier Orchestrator (Argon 4 / Opus):** Owns architectural decomposition, specialist subagent coordination, tradeoff resolution, and synthesis.
-- **Specialist Workers (Sonnet / Pro):** Executes targeted multi-file code modifications and refactoring.
-- **Scouts & Verifiers (Flash / Haiku / CLI):** Performs deterministic checks, fast grep/AST reconnaissance, test runs, and static linting in sandboxed context windows.
-
----
+A single source of truth for personal Antigravity skills—focused on taste, domain standards, and high-leverage opt-in workflows.
 
 ## Skills Inventory
 
-| Skill | Description | Target Role |
-| :--- | :--- | :--- |
-| [`code-audit-orchestrator`](./code-audit-orchestrator/SKILL.md) | Autonomous multi-specialist audit and optimization framework covering Performance, Security, Architecture, and conditional UI/Frontend Craft. | Orchestrator: Frontier<br>Scouts: Flash/Haiku |
-| [`spec-driven-feature`](./spec-driven-feature/SKILL.md) | Plan-before-code gating protocol. Drafts `SPEC.md` with explicit data contracts and affected file boundaries before modifying code. | Lead Architect / Senior Engineer |
-| [`git-worktree-isolator`](./git-worktree-isolator/SKILL.md) | Safely runs multi-file agent refactors and background tasks in isolated Git worktrees without touching your active branch. | Agent Runner / Sandbox Manager |
+| Skill | Description |
+| :--- | :--- |
+| [`agent-first-architecture-audit`](./agent-first-architecture-audit/SKILL.md) | Post-human-ergonomics stack & architecture audit that strips "human-DX tax" for runtime speed, bundle size, and infra efficiency behind a user decision gate and before/after benchmarks. |
+| [`frontend-design`](./frontend-design/SKILL.md) | Distinctive, intentional visual design and anti-AI-cliché aesthetic direction for web UI. |
+| [`copywriting`](./copywriting/SKILL.md) | Conversion copywriting and voice preservation without AI writing tells. |
+| [`swiftui-pro`](./swiftui-pro/SKILL.md) | Modern SwiftUI, Swift 6.4, iOS 27, and Apple HIG review & best practices. |
+| [`systematic-debugging`](./systematic-debugging/SKILL.md) | Root-cause-first debugging protocol for non-trivial, flaky, or multi-component failures. |
 
 ---
 
