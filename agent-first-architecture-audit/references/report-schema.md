@@ -20,29 +20,49 @@ Use these compact, consistent formats across Phase 0, Phase 2, and Phase 3 so th
 
 ## 2. Phase 2: Tiered Architectural Proposal (Decision Gate)
 
-Group proposals into **Tier 1 (Surgical)**, **Tier 2 (Subsystem Replacement)**, and **Tier 3 (Full Rethink)**. Keep descriptions crisp and evidence-backed:
+Lead with **high-level options and a clear recommendation**, then follow with plain-English **Why / Effect / Tradeoffs** breakdowns per item so the user can make confident decisions without decoding terse table cells.
 
 ```markdown
+## Executive Recommendation & Options
+
+> **Recommended Path: Option B (Balanced Rethink)** — Cuts client JS by ~70% and removes 30+ dependencies with low regression risk, while keeping interactive routes well-tested and easy for agents to evolve.
+
+| Option | Includes | Expected Effect | Main Tradeoff | Effort / Risk |
+| :--- | :--- | :--- | :--- | :--- |
+| **Option A — Quick Wins** | `T1-01`, `T1-02` | -35 KB gz JS, -18 deps, faster builds | Keeps framework overhead on static pages | Low / Very safe |
+| **Option B — Balanced Rethink (Recommended)** | Option A + `T2-01` | -120 KB gz JS, ~150ms faster load/cold start | Drops ORM convenience; requires DB integration tests first | Medium / Reversible |
+| **Option C — Full Zero-Framework Overhaul** | Option B + `T3-01` | Near-zero JS (~5 KB gz), instant static loads | Leaves React/Next ecosystem; future rich interactivity needs bespoke JS or islands | High / Major rewrite |
+
+---
+
 ### Tier 1 — Surgical / Drop-In (Low Risk)
-| ID | Target | Human-DX Tax Identified | Proposed Replacement | Measured Baseline → Projected Gain | Test Prerequisite | Agent Verifiability |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| T1-01 | `package.json`, `src/lib/http.ts` | `axios` (14 KB gz) used only for basic JSON GET/POST | Native `fetch` + 25-line typed wrapper | -14 KB gz client bundle | API client contract tests | Preserved (strict TS) |
+
+#### `T1-01`: Replace `axios` with native `fetch` (`Recommended`)
+- **Why:** `axios` (14 KB gz) is only used for 6 standard JSON GET/POST calls in `src/lib/http.ts`; it exists purely for older human ergonomics.
+- **Effect:** Drops 14 KB gz from the client bundle and removes 1 runtime dependency with zero behavior change.
+- **Tradeoffs & Risks:** None meaningful. Strict TypeScript typing is preserved in a ~25-line native wrapper; easily reversible.
+- **Test Prerequisite:** Contract tests covering JSON parsing, error status handling, and timeouts.
 
 ### Tier 2 — Subsystem Replacement (Medium Risk)
-| ID | Target | Human-DX Tax Identified | Proposed Replacement | Measured Baseline → Projected Gain | Test Prerequisite | Agent Verifiability |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| T2-01 | `src/db/*` | Prisma runtime + 45 MB query engine on serverless routes | Raw parameterized SQL (`pg`) + generated SQL types | -45 MB artifact, ~120–250ms faster cold start | DB integration tests for all queries | Preserved (`pgtyped`/`sqlc`) |
+
+#### `T2-01`: Replace Prisma runtime on serverless routes with raw parameterized SQL (`Recommended`)
+- **Why:** Prisma ships a ~45 MB query engine binary and adds 120–250ms to serverless cold starts, while only 12 straightforward queries run in production.
+- **Effect:** Cuts deployment artifact by ~45 MB, trims cold starts by ~150ms+, and makes query plans explicit and tunable.
+- **Tradeoffs & Risks:** Loses Prisma's auto-generated migration/query DX; agents will write SQL directly. Mitigated by keeping strict generated SQL types (`pgtyped`/`sqlc`) and locking all 12 queries behind DB integration tests first.
 
 ### Tier 3 — Full Architecture / Runtime / Infra Rethink (High Risk)
-| ID | Target | Human-DX Tax Identified | Proposed Replacement | Measured Baseline → Projected Gain | Test Prerequisite | Agent Verifiability |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| T3-01 | Entire marketing + docs frontend | Next.js React hydration runtime (~95 KB gz) on static pages | Static HTML + native CSS + View Transitions | -90 KB gz JS, near-instant LCP/INP | Playwright E2E visual & nav tests | Preserved (HTML/CSS/E2E) |
+
+#### `T3-01`: Replace Next.js React hydration on static pages with Static HTML + Native CSS + View Transitions (`Optional`)
+- **Why:** Marketing and portfolio pages ship ~95 KB gz of React hydration JS just to render static content and simple transitions.
+- **Effect:** Cuts client JS by ~90 KB gz, delivers near-instant LCP/INP, and eliminates framework upgrade churn.
+- **Tradeoffs & Risks:** Gives up React component reuse across static/dynamic pages and framework-managed image/routing plugins. Worth doing if these pages are mostly static; skip if you plan to add heavy client-side interactivity soon.
+- **Test Prerequisite:** Playwright visual + navigation + accessibility checks before cutting over.
 ```
 
-Always follow the tables with a short **Decisions Needed** section listing:
-- Recommended default batch (e.g., "Approve all Tier 1 + T2-01")
-- Any mutually exclusive architectural forks requiring user choice
-- Isolation preference (dedicated branch vs. worktree)
+Always finish with a crisp **Decisions Needed** prompt:
+- Ask which Option (**A / B / C**, or specific IDs) to proceed with.
+- Surface any mutually exclusive forks (e.g., hosting target, keeping vs. dropping a framework) with a 1-line tradeoff for each choice.
+- Confirm branch isolation preference.
 
 ---
 

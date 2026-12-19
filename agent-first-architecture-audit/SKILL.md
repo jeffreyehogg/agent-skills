@@ -59,22 +59,25 @@ Each scout must report concrete evidence (file paths, package names, measured by
 
 ## Phase 2: Tiered Proposal & User Decision Gate (STOP HERE)
 
-Synthesize Phase 1 findings into a clear, decision-ready plan following [`./references/report-schema.md`](./references/report-schema.md). Present it as a user-facing artifact (or `.audit/agent_first_plan.md` if the user prefers in-repo files) organized into three tiers:
+Synthesize Phase 1 findings into a clear, decision-ready plan following [`./references/report-schema.md`](./references/report-schema.md). Write for a **product/architecture decision-maker who does not want to decode raw implementation details**—lead with plain-English options, clear recommendations, real-world effects, and honest tradeoffs.
 
-- **Tier 1 — Surgical / Drop-In (Low Risk, Fast ROI):** Removing convenience dependencies replaceable by native platform APIs or tiny bespoke code; stripping dead abstractions/wrappers; swapping hot ORM queries to raw parameterized SQL.
-- **Tier 2 — Subsystem Replacement (Medium Risk, High Impact):** Replacing client frameworks on static/content routes with static HTML + native primitives/vanilla JS; collapsing CSS-in-JS or UI kits into native CSS; compiling CPU hot paths to WASM/Rust/Go.
-- **Tier 3 — Full Architecture / Runtime / Infra Rethink (High Risk, Transformative):** Language or runtime migrations, collapsing microservices into a single compiled binary, moving compute to edge/static + CDN, or replacing managed wrappers with direct infrastructure.
-
-For every item, include:
-- **Baseline metric** vs. **projected gain**
-- **Agent-verifiability impact** (types, compiler speed, testability)
-- **Behavioral test prerequisite** (what must be tested before touching it)
+Structure the proposal as:
+1. **Recommended Paths (2–3 Presets):** Offer clear high-level choices (e.g., *Quick Wins Only*, *Recommended Balanced Rethink*, *Full Zero-Framework Overhaul*), state **which path you recommend and why**, and summarize the combined impact of each.
+2. **Tiered Breakdown (Tier 1 / Tier 2 / Tier 3):**
+   - **Tier 1 — Surgical / Drop-In (Low Risk, Fast ROI):** Removing convenience dependencies replaceable by native platform APIs or tiny bespoke code; stripping dead abstractions/wrappers; swapping hot ORM queries to raw parameterized SQL.
+   - **Tier 2 — Subsystem Replacement (Medium Risk, High Impact):** Replacing client frameworks on static/content routes with static HTML + native primitives/vanilla JS; collapsing CSS-in-JS or UI kits into native CSS; compiling CPU hot paths to WASM/Rust/Go.
+   - **Tier 3 — Full Architecture / Runtime / Infra Rethink (High Risk, Transformative):** Language or runtime migrations, collapsing microservices into a single compiled binary, moving compute to edge/static + CDN, or replacing managed wrappers with direct infrastructure.
+3. **Plain-English Rationale for Every Item:** Never rely on a dense table alone. For every proposed change, clearly explain:
+   - **Why:** What the current stack piece is actually costing (page load, cold start, build time, infra cost, complexity).
+   - **Effect:** What measurably improves for end users, deployments, or agent speed (baseline → projected gain).
+   - **Tradeoffs & Risks:** What you give up, what could break, reversibility, and any impact on agent verifiability (types, tests, ecosystem).
+   - **Verdict:** Explicit `Recommended`, `Optional`, or `Skip for now` tag with a 1-sentence reason.
 
 ### Mandatory User Check-In
-**STOP before modifying any code.** Present the tiered summary and ask the user to decide:
-1. Which **Tier 1 / Tier 2 / Tier 3** items (by ID) they want to approve, defer, or reject.
-2. Any **architectural forks** where two valid paths exist (use `ask_question` for discrete choices like target runtime, hosting platform, or whether to keep a framework on interactive routes).
-3. Whether to execute in a **new git branch / isolated worktree** (recommended for Tier 2/3).
+**STOP before modifying any code.** Present the concise summary of the presets and key tradeoffs directly in chat (linking to the full plan artifact if long), then let the user decide using `ask_question` when discrete forks exist:
+1. Which **Preset** (or custom mix of item IDs) to execute.
+2. Any **architectural forks** where two valid paths exist (explaining the tradeoff of each option right in the prompt).
+3. Whether to execute in a **new git branch** (recommended for Tier 2/3) or on the current branch.
 
 ---
 
